@@ -1,303 +1,173 @@
-import React, { useState } from "react";
-import { useBank } from "./components/Fintech-app/Bankcontext";
-import Login from "./components/Fintech-app/Login";
-import LoginForm from "./components/Fintech-app/LoginForm";
-import Register from "./components/Fintech-app/Register";
-import Dashboard from "./components/Fintech-app/Dashboard";
-import Airtime from "./components/Fintech-app/Airtime";
-import Transfer from "./components/Fintech-app/Transfer";
-import Transactions from "./components/Fintech-app/Transactions";
-import QRPayment from "./components/Fintech-app/Qrpayments"
-import CableTV from "./components/Fintech-app/cable"
-import Travel from "./components/Fintech-app/travel"
-import Cards from "./components/Fintech-app/cards"
-import BVN from "./components/Fintech-app/bvn"
-import Scheduled from "./components/Fintech-app/sched-pay"
-import EazyLinks from "./components/Fintech-app/customize"
-import Settings from "./components/Fintech-app/settings"
+import { BrowserRouter, Route, Switch, Redirect } from "react-router-dom";
+import { BankProvider, useBank } from "./components/Bank-app/BankContext";
 
-
-import { BankProvider } from "./components/Fintech-app/Bankcontext";
+import Login from "./components/Bank-app/Login";
+import Dashboard from "./components/Bank-app/Dashboard";
+import AddMoney from "./components/Bank-app/AddMoney";
+import Transfer from "./components/Bank-app/Transfer";
+import Withdraw from "./components/Bank-app/Withdraw";
 
 import "./App.css";
-function App() {
-  const { currentUser } = useBank();
-  // const [page, setPage] = useState("welcome");
-  const [page, setPage] = useState("dashboard");
-  const goTo = (name) => setPage(name);
 
+function ProtectedRoute({ children }) {
+  const { state } = useBank();
+  return state.user ? children : <Redirect to="/" />;
+}
 
-  // ✅ AUTO REDIRECT AFTER REFRESH
-  // React.useEffect(() => {
-  //   if (currentUser) {
-  //     setPage("dashboard");
-  //   }
-  // }, [currentUser]);
-  React.useEffect(() => {
-  if (currentUser && page === "welcome") {
-    setPage("dashboard");
-  }
-}, [currentUser]);
-
-
+export default function App() {
   return (
-    <>
-      {page === "welcome" && (
-        <Login
-          onLogin={() => setPage("login")}
-          onRegister={() => setPage("register")}
-        />
-      )}
+    <BankProvider>
+      <BrowserRouter>
+        <Switch>
+          <Route exact path="/" component={Login} />
 
-      {page === "login" && (
-        <LoginForm
-          onSuccess={() => setPage("dashboard")}
-          onBack={() => setPage("welcome")}
-        />
-      )}
+          <Route path="/dashboard">
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          </Route>
 
-      {page === "register" && (
-        <Register
-          onSuccess={() => setPage("dashboard")}
-          onBack={() => setPage("welcome")}
-        />
-      )}
+          <Route path="/add-money">
+            <ProtectedRoute>
+              <AddMoney />
+            </ProtectedRoute>
+          </Route>
 
-      {page === "dashboard" && (
-        <Dashboard 
-        goTo={goTo}
-          goToAirtime={() => setPage("airtime")}
-          goToTransfer={() => setPage("transfer")}
-          goToTransactions={() => setPage("transactions")}
-          onLogout={() => setPage("welcome")}
-        />
-      )}
+          <Route path="/transfer">
+            <ProtectedRoute>
+              <Transfer />
+            </ProtectedRoute>
+          </Route>
 
-      {page === "airtime" && (
-        <Airtime onBack={() => setPage("dashboard")} />
-      )}
+          <Route path="/withdraw">
+            <ProtectedRoute>
+              <Withdraw />
+            </ProtectedRoute>
+          </Route>
 
-      {page === "transfer" && (
-        <Transfer onBack={() => setPage("dashboard")} />
-      )}
-
-      {page === "transactions" && (
-        <Transactions onBack={() => setPage("dashboard")} />
-      )}
-
-      {/* {page === "dashboard" && (
-  <Dashboard goTo={goTo} onLogout={logout} />
-)} */}
-
-{page === "qr" && <QRPayment goBack={() => goTo("dashboard")} />}
-{page === "cable" && <CableTV goBack={() => goTo("dashboard")} />}
-{page === "travel" && <Travel goBack={() => goTo("dashboard")} />}
-{page === "cards" && <Cards goBack={() => goTo("dashboard")} />}
-{page === "bvn" && <BVN goBack={() => goTo("dashboard")} />}
-{page === "scheduled" && <Scheduled goBack={() => goTo("dashboard")} />}
-{page === "eazylinks" && <EazyLinks goBack={() => goTo("dashboard")} />}
-{page === "settings" && <Settings goBack={() => goTo("dashboard")} />}
-
-    </>
+          <Redirect to="/" />
+        </Switch>
+      </BrowserRouter>
+    </BankProvider>
   );
 }
-export default App;
 
+// import { BrowserRouter, Route, Switch, Redirect } from "react-router-dom";
+// import { BankProvider, useBank } from "./components/Bank-app/BankContext";
 
+// import Login from "./components/Bank-app/Login";
+// import Dashboard from "./components/Bank-app/Dashboard";
 
+// function ProtectedRoute({ children }) {
+//   const { state } = useBank();
+//   return state.user ? children : <Redirect to="/" />;
+// }
 
-
-
-
-
-
-// function App() {
-//   const [page, setPage] = useState("welcome");
-
+// export default function App() {
 //   return (
 //     <BankProvider>
-//       {/* WELCOME */}
-//       {page === "welcome" && (
-//         <Login
-//           onLogin={() => setPage("login")}
-//           onRegister={() => setPage("register")}
-//         />
-//       )}
+//       <BrowserRouter>
+//         <Switch>
+//           <Route exact path="/" component={Login} />
 
-//       {/* LOGIN */}
-//       {page === "login" && (
-//         <LoginForm
-//           onSuccess={() => setPage("dashboard")}
-//           onBack={() => setPage("welcome")}
-//         />
-//       )}
+//           <Route
+//             path="/dashboard"
+//             render={() => (
+//               <ProtectedRoute>
+//                 <Dashboard />
+//               </ProtectedRoute>
+//             )}
+//           />
 
-//       {/* REGISTER */}
-//       {page === "register" && (
-//         <Register
-//           onSuccess={() => setPage("login")}
-//           onBack={() => setPage("welcome")}
-//         />
-//       )}
-
-//       {/* DASHBOARD */}
-//       {page === "dashboard" && (
-//         <Dashboard
-//           goToAirtime={() => setPage("airtime")}
-//           goToTransfer={() => setPage("transfer")}
-//           goToTransactions={() => setPage("transactions")}
-//           onLogout={() => setPage("welcome")}
-//         />
-//       )}
-
-//       {/* AIRTlME */}
-//       {page === "airtime" && (
-//         <Airtime onBack={() => setPage("dashboard")} />
-//       )}
-
-//       {/* TRANSFER */}
-//       {page === "transfer" && (
-//         <Transfer onBack={() => setPage("dashboard")} />
-//       )}
-
-//       {/* TRANSACTIONS */}
-//       {page === "transactions" && (
-//         <Transactions onBack={() => setPage("dashboard")} />
-//       )}
+//           <Redirect to="/" />
+//         </Switch>
+//       </BrowserRouter>
 //     </BankProvider>
 //   );
 // }
 
-// export default App;
+// // import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+// // import { BankProvider, useBank } from "./components/Bank-app/BankContext";
 
+// // import Login from "./components/Bank-app/Login";
+// // import Dashboard from "./components/Bank-app/Dashboard";
 
+// // import "./App.css";
 
+// // function ProtectedRoute({ children }) {
+// //   const { state } = useBank();
 
+// //   if (!state.user) {
+// //     return <Navigate to="/" replace />;
+// //   }
 
+// //   return children;
+// // }
 
+// // export default function App() {
+// //   return (
+// //     <BankProvider>
+// //       <BrowserRouter>
+// //         <Routes>
+// //           <Route path="/" element={<Login />} />
 
+// //           <Route
+// //             path="/dashboard"
+// //             element={
+// //               <ProtectedRoute>
+// //                 <Dashboard />
+// //               </ProtectedRoute>
+// //             }
+// //           />
 
+// //           <Route path="*" element={<Navigate to="/" />} />
+// //         </Routes>
+// //       </BrowserRouter>
+// //     </BankProvider>
+// //   );
+// // }
 
+// // // import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+// // // import { BankProvider, useBank } from "./components/Bank-app/BankContext";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useState } from "react";
-
-// import Login from "./components/Fintech-app/Login";
-// import LoginForm from "./components/Fintech-app/LoginForm";
-// import Register from "./components/Fintech-app/Register";
-// import Dashboard from "./components/Fintech-app/Dashboard";
-
-// import { BankProvider } from "./components/Fintech-app/Bankcontext";
-
-// import "./App.css";
-
-// function App() {
-//   const [page, setPage] = useState("welcome");
-
-//   return (
-//     <BankProvider>
-//       {/* WELCOME PAGE */}
-//       {page === "welcome" && (
-//         <Login
-//           onLogin={() => setPage("login")}
-//           onRegister={() => setPage("register")}
-//         />
-//       )}
-
-//       {/* LOGIN FORM */}
-//       {page === "login" && (
-//         <LoginForm
-//           onSuccess={() => setPage("dashboard")}
-//           onBack={() => setPage("welcome")}
-//         />
-//       )}
-
-//       {/* REGISTER PAGE */}
-//       {page === "register" && (
-//         <Register
-//           onSuccess={() => setPage("login")}
-//           onBack={() => setPage("welcome")}
-//         />
-//       )}
-
-//       {/* DASHBOARD */}
-//       {page === "dashboard" && (
-//         <Dashboard onLogout={() => setPage("welcome")} />
-//       )}
-//     </BankProvider>
-//   );
-// }
-
-// export default App;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useState } from "react";
-// import Login from "./components/Fintech-app/Login";
-// import LoginForm from "./components/Fintech-app/LoginForm";
-// import Dashboard from "./components/Fintech-app/Dashboard";
-// import Register from "./components/Fintech-app/Register";
-// import {BankProvider} from "./components/Fintech-app/Bankcontext";
-// import "./App.css";
-
-// function App() {
-//   const [page, setPage] = useState("welcome");
-
-//   return (
-//     <>
-//       {page === "welcome" && <Login onLogin={() => setPage("login")} />}
-
-//       {page === "login" && <LoginForm onSuccess={() => setPage("dashboard")} />}
-
-//       {page === "dashboard" && <Dashboard />}
-//     </>
-//   );
-// }
-
-// export default App;
-
-// // import React, { useState, useEffect } from "react";
-// // import FintechApp from "./components/Fintech-app/Fintech"
-// // // import Auth from "./components/Fintech-app/Fintech";
-// // // import Dashboard from "./components/Fintech-app/Dashboard";
+// // // import Login from "./components/Bank-app/Login";
+// // // import Dashboard from "./components/Bank-app/Dashboard";
 
 // // // import "./App.css";
 
-// // export default function App() {
+// // // /* 🔐 Protect Dashboard */
+// // // function ProtectedRoute({ children }) {
+// // //   const { state } = useBank();
 
-// //   return (
-// //     <div className="jumia-app">
-// //       <FintechApp />
-// //     </div>
-// //   );
-// // }
+// // //   if (!state.user) {
+// // //     return <Navigate to="/" replace />;
+// // //   }
+
+// // //   return children;
+// // // }
+
+// // // export default function App() {
+// // //   return (
+// // //     <BankProvider>
+// // //       <BrowserRouter>
+// // //         <Routes>
+// // //           {/* Login */}
+// // //           <Route path="/" element={<Login />} />
+
+// // //           {/* Dashboard (Protected) */}
+// // //           <Route
+// // //             path="/dashboard"
+// // //             element={
+// // //               <ProtectedRoute>
+// // //                 <Dashboard />
+// // //               </ProtectedRoute>
+// // //             }
+// // //           />
+
+// // //           {/* Fallback */}
+// // //           <Route path="*" element={<Navigate to="/" />} />
+// // //         </Routes>
+// // //       </BrowserRouter>
+// // //     </BankProvider>
+// // //   );
+// // // }
